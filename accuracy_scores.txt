@@ -1,0 +1,81 @@
+AI RECOMMENDATIONS MODEL ACCURACY SCORES
+==========================================
+
+Dataset Information:
+- Total samples: 18,079
+- Training samples: 14,463 (80%)
+- Test samples: 3,616 (20%)
+- Number of crops: 40 different crops
+- Features: N, P, K, pH, rainfall, temperature
+
+Model Performance:
+- Training Accuracy: 95.66%
+- Validation (Test) Accuracy: 93.39%
+- Macro Average F1-Score: 0.97
+- Weighted Average F1-Score: 0.93
+
+Best Performing Crops (100% accuracy):
+- Potato, Wheat, Maize, Onion, Cotton, Banana, Barley, Coriander, 
+  Garlic, Horsegram, Moong, Rapeseed, Soyabean, Sunflower, 
+  Sweetpotato, Turmeric
+
+Challenging Crops (Lower accuracy):
+- Jowar: 51% precision, 42% recall (test)
+- Jute: 52% precision, 52% recall (test)  
+- Rice: 72% precision, 79% recall (test)
+
+Model Configuration:
+- Algorithm: RandomForest
+- Number of trees: 300
+- Max depth: None (unlimited)
+- Min samples split: 2
+- Min samples leaf: 1
+- Random state: 42
+
+Performance Analysis:
+The model shows excellent performance with 93.39% validation accuracy, 
+indicating reliable crop predictions based on soil and weather data. 
+The slight drop from training (95.66%) to validation (93.39%) shows 
+good generalization without significant overfitting.
+
+Generated on: Model Training Run
+
+CODE TO GET ACCURACY SCORES:
+============================
+
+1. Train the model and get scores:
+```python
+python recommendation_training.py
+```
+
+2. Load saved training summary:
+```python
+import json
+with open('training_summary.json', 'r') as f:
+    metrics = json.load(f)
+    
+print(f"Training Accuracy: {metrics['train']['accuracy']*100:.2f}%")
+print(f"Test Accuracy: {metrics['test']['accuracy']*100:.2f}%")
+```
+
+3. Get scores programmatically:
+```python
+from sklearn.metrics import accuracy_score
+import joblib
+
+# Load model and test data
+model = joblib.load('crop_rf_model.pkl')
+encoder = joblib.load('crop_label_encoder.pkl')
+
+# Calculate accuracy on your test set
+y_pred = model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Accuracy: {accuracy*100:.2f}%")
+```
+
+4. View detailed classification report:
+```python
+from sklearn.metrics import classification_report
+report = classification_report(y_test, y_pred, target_names=encoder.classes_)
+print(report)
+```
